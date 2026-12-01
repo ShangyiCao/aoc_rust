@@ -1,2 +1,5 @@
 [package]
 name = "y2025"
+
+[dependencies]
+good_lp = { version = "1.15.1", features = ["coin_cbc"] }
