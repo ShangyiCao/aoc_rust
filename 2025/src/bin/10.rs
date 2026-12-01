@@ -54,5 +54,5 @@ fn main() {
         }
         sum1 += bfs(goal, &buttons);
     }
-    println!("{sum}");
+    println!("{sum1}");
 }
