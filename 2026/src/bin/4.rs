@@ -5,25 +5,13 @@ use std::fs;
 use std::println;
 
 fn all_blocks_match(s: &str, n: usize) -> bool {
-    let blocks: Vec<String> = s
-        .chars()
-        .collect::<Vec<_>>()
-        .chunks(n)
-        .map(|c| format!("{:?<n$}", c.iter().collect::<String>()))
-        .collect();
-    for i in 0..n {
-        let mut record: HashSet<char> = HashSet::new();
-        for block in &blocks {
-            let c = block.chars().nth(i).unwrap();
-            if c != '?' {
-                record.insert(c);
-            }
-        }
-        if record.len() > 1 {
-            return false;
-        }
-    }
-    true
+    (0..n).all(|i| {
+        s.bytes()
+            .skip(i)
+            .step_by(n)
+            .filter(|&c| c != b'?')
+            .all_equal()
+    })
 }
 
 fn number_of_instructions(s: &str) -> usize {
