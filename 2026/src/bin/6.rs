@@ -1,4 +1,4 @@
-use itertools::{Itertools, all};
+use itertools::Itertools;
 use pathfinding::prelude::bfs;
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -24,24 +24,28 @@ fn abs(e: Int) -> Int {
     e.lt(0).ite(&-&e, &e)
 }
 
+fn manhattan_distance(source: &str, target: &str, graph: &HashMap<&str, Vec<&str>>) -> usize {
+    bfs(
+        &source,
+        |n| graph.get(n).cloned().unwrap_or_default(),
+        |n| *n == target,
+    )
+    .unwrap()
+    .len()
+        - 1
+}
+
 fn find_candidates(
-    origin: &str,
+    source: &str,
     graph: &HashMap<&str, Vec<&str>>,
     refs: &Vec<(&str, (i64, i64))>,
 ) -> Vec<(i64, i64)> {
     let x = Int::new_const("x");
     let y = Int::new_const("y");
     let solver = Solver::new();
-    for (node, (x0, y0)) in refs {
-        let dist = bfs(
-            &origin,
-            |n| graph.get(n).cloned().unwrap_or_default(),
-            |n| *n == *node,
-        )
-        .unwrap()
-        .len() as i64
-            - 1;
-        solver.assert((abs(&x - *x0) + abs(&y - *y0)).eq(dist));
+    for (target, (x0, y0)) in refs {
+        let dist = manhattan_distance(source, target, graph);
+        solver.assert((abs(&x - *x0) + abs(&y - *y0)).eq(dist as i64));
     }
     solver
         .into_solutions([x, y], true)
@@ -85,15 +89,7 @@ fn main() {
         .find(|&interior| {
             corners
                 .iter()
-                .map(|&corner| {
-                    bfs(
-                        &interior,
-                        |n| graph.get(n).cloned().unwrap_or_default(),
-                        |n| *n == corner,
-                    )
-                    .unwrap()
-                    .len()
-                })
+                .map(|&corner| manhattan_distance(interior, corner, &graph))
                 .all_equal()
         })
         .unwrap();
