@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 use std::collections::VecDeque;
+use std::env;
 use std::fs;
 extern crate good_lp;
 
@@ -32,10 +33,8 @@ fn bfs(goal: Vec<i32>, buttons: &[Vec<i32>]) -> i32 {
 }
 
 fn main() {
-    let file = fs::read_to_string(
-        "/home/shangyi/Documents/personal/hobbies/code/aoc/input/2025/10/input.txt",
-    )
-    .expect("Failed to read file");
+    let file_name = env::args().nth(1).expect("Input file not provides");
+    let file = fs::read_to_string(file_name).expect("Failed to read input file");
     let mut sum1: i32 = 0;
     for line in file.lines() {
         let parts: Vec<&str> = line.split_whitespace().collect();
