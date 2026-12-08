@@ -2,18 +2,14 @@ use std::env;
 use std::error::Error;
 use std::{fs, println};
 
-use z3::DeclKind::SeqLength;
-
 fn ln(n: usize, l0: usize) -> usize {
-    l0 + (1..=n).sum::<usize>()
+    l0 + (n + 1) * n / 2
 }
 
 fn find_step(id: usize, l0: usize) -> usize {
-    let mut l = l0;
     let mut step = 0;
-    while l < id {
+    while ln(step, l0) < id {
         step += 1;
-        l += step;
     }
     step
 }
