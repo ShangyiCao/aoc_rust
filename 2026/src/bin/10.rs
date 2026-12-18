@@ -7,27 +7,16 @@ use std::println;
 fn split_region(region: &[Vec<char>]) -> Vec<(usize, usize)> {
     let nx = region[0].len();
     let ny = region.len();
-    let mut barriers = Vec::from([0]);
-    for i in 1..nx - 1 {
-        let mut is_barrier = true;
-        for j in 0..ny {
-            if region[j][i] != '#' {
-                is_barrier = false;
-                break;
-            }
-        }
-        if is_barrier {
-            barriers.push(i);
-        }
-    }
-    barriers.push(nx - 1);
-    let mut splits = Vec::new();
+    let barriers: Vec<usize> = (0..nx)
+        .filter(|&i| (0..ny).all(|j| region[j][i] == '#'))
+        .collect();
+    let mut subregions = Vec::new();
     for n in 0..barriers.len() - 1 {
         let left = barriers[n] + 1;
         let right = barriers[n + 1] - 1;
-        splits.push((left, right));
+        subregions.push((left, right));
     }
-    splits
+    subregions
 }
 
 fn bfs(
